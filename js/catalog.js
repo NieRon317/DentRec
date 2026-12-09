@@ -1,7 +1,7 @@
 // File: catalog.js — pengelolaan katalog tindakan dan obat
 import { api } from './api.js';
 import { state, $, esc, formData, notify } from './state.js';
-import { loadCatalogOptions, populateCatalogOptions } from './records.js?v=records-perf-1';
+import { loadCatalogOptions, populateCatalogOptions } from './records.js?v=records-perf-2';
 
 let catalogRequest=null,catalogLoadedAt=0;
 async function catalogApi(action,data){const start=performance.now();try{return await api(action,data);}finally{console.info(`[DentRec] ${action}: ${Math.round(performance.now()-start)} ms`);}}
@@ -57,13 +57,13 @@ export function initCatalog() {
     const button = event.target.closest('[data-delete-medicine]');
     if (!button) return;
     const medicine = state.medicines.find((item) => String(item.id) === button.dataset.deleteMedicine);
-    if (!medicine || !confirm(`Hapus obat "${medicine.nama}" dari katalog?`)) return;
+    if (!medicine || !confirm(`Nonaktifkan obat "${medicine.nama}" dari katalog?`)) return;
     button.disabled = true;
     try {
       const wasLoaded=await catalogReady();
       await catalogApi('medicines.delete', { id: medicine.id });
       await showMutationResult(()=>{state.medicines=state.medicines.filter(item=>String(item.id)!==String(medicine.id));},wasLoaded);
-      notify('Obat berhasil dihapus dari katalog.');
+      notify('Obat dinonaktifkan. Resep lama tetap tersimpan.');
     } catch (error) {
       button.disabled = false;
       notify(error.message);
@@ -100,7 +100,7 @@ function renderCatalog(){
     </div>`).join('') || '<p class="text-sm text-slate-500">Belum ada tindakan. Daftar tindakan perlu disiapkan di tab Treatment_Catalog.</p>';
 
   $('#medicineList').innerHTML = state.medicines
-    .map((item) => `<div class="border-t py-2 flex items-center justify-between gap-3"><span>${esc(item.nama)} ${esc(item.keterangan || '')}</span><button type="button" data-delete-medicine="${esc(item.id)}" class="text-rose-700 hover:text-rose-900 shrink-0" aria-label="Hapus obat ${esc(item.nama)}">Hapus</button></div>`)
+    .map((item) => `<div class="border-t py-2 flex items-center justify-between gap-3"><span>${esc(item.nama)} ${esc(item.keterangan || '')}</span><button type="button" data-delete-medicine="${esc(item.id)}" class="text-rose-700 hover:text-rose-900 shrink-0" aria-label="Nonaktifkan obat ${esc(item.nama)}">Nonaktifkan</button></div>`)
     .join('');
 
 }
