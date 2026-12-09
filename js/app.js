@@ -2,10 +2,10 @@
 import { $, notify, showView } from './state.js';
 import { loadPatients, initPatients } from './patients.js?v=records-perf-1';
 import { initRecords } from './records.js?v=records-perf-1';
-import { initCatalog, refreshCatalog } from './catalog.js?v=records-perf-1';
+import { initCatalog, refreshCatalog } from './catalog.js?v=catalog-perf-1';
 import { initReports, loadPending, loadReports } from './reports.js?v=records-perf-1';
 import { initExpenses, loadExpenses } from './expenses.js';
-import { initAdminUsers, startAuthentication } from './auth.js';
+import { initAdminUsers, startAuthentication } from './auth.js?v=menu-20261209';
 
 const jakartaTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 const jakartaDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
