@@ -1,9 +1,12 @@
 // File: catalog.js — pengelolaan katalog tindakan dan obat
 import { api } from './api.js';
 import { state, $, esc, formData, notify } from './state.js';
-import { loadCatalogOptions } from './records.js?v=records-perf-1';
+import { loadCatalogOptions, populateCatalogOptions } from './records.js?v=records-perf-1';
 
 let catalogRequest=null,catalogLoadedAt=0;
+async function catalogApi(action,data){const start=performance.now();try{return await api(action,data);}finally{console.info(`[DentRec] ${action}: ${Math.round(performance.now()-start)} ms`);}}
+async function catalogReady(){if(catalogRequest)await catalogRequest.catch(()=>{});else if(state.catalogOptionsRequest)await state.catalogOptionsRequest.catch(()=>{});return !!state.catalogOptionsLoadedAt;}
+async function showMutationResult(update,wasLoaded){if(!wasLoaded){await refresh(true);return;}update();populateCatalogOptions();renderCatalog();state.catalogOptionsLoadedAt=catalogLoadedAt=Date.now();}
 
 export function initCatalog() {
   $('#treatmentList').addEventListener('click', async (event) => {
@@ -19,8 +22,9 @@ export function initCatalog() {
     }
     button.disabled = true;
     try {
-      await api('treatments.update', { id: treatment.id, nama: treatment.nama, harga: price, aktif: treatment.aktif ?? true });
-      await refresh(true);
+      const wasLoaded=await catalogReady();
+      const saved=await catalogApi('treatments.update', { id: treatment.id, nama: treatment.nama, harga: price, aktif: treatment.aktif ?? true });
+      await showMutationResult(()=>{state.treatments=state.treatments.map(item=>String(item.id)===String(saved.id)?saved:item);},wasLoaded);
       notify('Harga acuan tindakan berhasil diperbarui.');
     } catch (error) {
       button.disabled = false;
@@ -36,9 +40,10 @@ export function initCatalog() {
     const button = event.submitter || form.querySelector('button[type="submit"],button:not([type])');
     if (button) button.disabled = true;
     try {
-      await api('medicines.create', { ...formData(form), aktif: true });
+      const wasLoaded=await catalogReady();
+      const saved=await catalogApi('medicines.create', { ...formData(form), aktif: true });
       form.reset();
-      await refresh(true);
+      await showMutationResult(()=>{state.medicines.push(saved);},wasLoaded);
       notify('Obat berhasil ditambahkan.');
     } catch (error) {
       notify(error.message);
@@ -55,8 +60,9 @@ export function initCatalog() {
     if (!medicine || !confirm(`Hapus obat "${medicine.nama}" dari katalog?`)) return;
     button.disabled = true;
     try {
-      await api('medicines.delete', { id: medicine.id });
-      await refresh(true);
+      const wasLoaded=await catalogReady();
+      await catalogApi('medicines.delete', { id: medicine.id });
+      await showMutationResult(()=>{state.medicines=state.medicines.filter(item=>String(item.id)!==String(medicine.id));},wasLoaded);
       notify('Obat berhasil dihapus dari katalog.');
     } catch (error) {
       button.disabled = false;
@@ -79,8 +85,13 @@ async function refresh(force=false) {
   if(catalogRequest)return catalogRequest;
   if(!force&&catalogLoadedAt&&Date.now()-catalogLoadedAt<120000)return;
   catalogRequest=(async()=>{
-  await loadCatalogOptions(force);
-
+  const start=performance.now();try{await loadCatalogOptions(force);}finally{console.info(`[DentRec] catalog.load: ${Math.round(performance.now()-start)} ms`);}
+  renderCatalog();
+  catalogLoadedAt=Date.now();
+  })();
+  try{await catalogRequest;}finally{catalogRequest=null;}
+}
+function renderCatalog(){
   $('#treatmentList').innerHTML = state.treatments.map((item) => `
     <div class="grid grid-cols-[minmax(120px,1fr)_150px_auto] gap-2 items-center border-b pb-2">
       <label class="font-medium" for="price-${esc(item.id)}">${esc(item.nama)}</label>
@@ -92,7 +103,4 @@ async function refresh(force=false) {
     .map((item) => `<div class="border-t py-2 flex items-center justify-between gap-3"><span>${esc(item.nama)} ${esc(item.keterangan || '')}</span><button type="button" data-delete-medicine="${esc(item.id)}" class="text-rose-700 hover:text-rose-900 shrink-0" aria-label="Hapus obat ${esc(item.nama)}">Hapus</button></div>`)
     .join('');
 
-  catalogLoadedAt=Date.now();
-  })();
-  try{await catalogRequest;}finally{catalogRequest=null;}
 }
