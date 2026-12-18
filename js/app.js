@@ -4,7 +4,7 @@ import { loadPatients, initPatients } from './patients.js?v=patient-entry-1';
 import { initRecords } from './records.js?v=records-perf-2';
 import { initCatalog, refreshCatalog } from './catalog.js?v=catalog-perf-2';
 import { initReports, loadPending, loadReports } from './reports.js?v=patient-entry-1';
-import { initExpenses, loadExpenses } from './expenses.js';
+import { initExpenses } from './expenses.js?v=expense-period-1';
 import { initAdminUsers, startAuthentication } from './auth.js?v=patient-entry-1';
 
 const jakartaTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -22,7 +22,6 @@ function scheduleBackgroundPrefetch(user) {
   if (permissions.includes('pending')) jobs.push(() => loadPending());
   if (permissions.includes('catalog')) jobs.push(() => refreshCatalog(false, true));
   if (permissions.includes('report')) jobs.push(() => loadReports());
-  if (permissions.includes('expenses')) jobs.push(() => loadExpenses());
   if (!jobs.length) return;
   let index = 0, lastActivity = Date.now();
   const activity = () => { lastActivity = Date.now(); };
@@ -66,7 +65,6 @@ function initializeApp(user) {
     button.onclick = () => {
       showView(button.dataset.view);
       if (button.dataset.view === 'catalog') refreshCatalog();
-      if (button.dataset.view === 'expenses') loadExpenses();
       if (button.dataset.view === 'report') $('#reportMessage').textContent = 'Memuat data report…';
       if (button.dataset.view === 'pending') $('#pendingMessage').textContent = 'Memuat jadwal visit dan tagihan…';
       if (button.dataset.view === 'admin') initAdminUsers();
