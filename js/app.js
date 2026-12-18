@@ -73,7 +73,7 @@ function initializeApp(user) {
       if (button.dataset.view === 'catalog') refreshCatalog();
       if (button.dataset.view === 'expenses') loadExpenses();
       if (button.dataset.view === 'report') $('#reportMessage').textContent = 'Memuat data report…';
-      if (button.dataset.view === 'pending') $('#pendingMessage').textContent = 'Memuat daftar pending…';
+      if (button.dataset.view === 'pending') $('#pendingMessage').textContent = 'Memuat jadwal visit dan tagihan…';
       if (button.dataset.view === 'admin') initAdminUsers();
     };
   });
