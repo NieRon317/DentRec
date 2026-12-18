@@ -126,7 +126,7 @@ export function initAdminUsers() {
     } catch (error) { message.textContent = error.message; }
   };
   adminLoader = load;
-  form.addEventListener('reset', () => window.setTimeout(() => { form.elements.user_id.readOnly = false; form.elements.password.required = true; form.elements.aktif.checked = true; message.textContent = ''; }, 0));
+  form.addEventListener('reset', () => window.setTimeout(() => { if (form.elements.id.value) return; form.elements.user_id.readOnly = false; form.elements.password.required = true; form.elements.aktif.checked = true; message.textContent = ''; }, 0));
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); const data = new FormData(form);
     const permissions = [...form.querySelectorAll('[name="menu_permissions"]:checked')].map((box) => box.value).filter((value) => MENUS.includes(value));
