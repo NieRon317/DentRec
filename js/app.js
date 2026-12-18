@@ -7,6 +7,9 @@ import { initReports, loadPending, loadReports } from './reports.js?v=patient-en
 import { initExpenses } from './expenses.js?v=expense-period-1';
 import { initAdminUsers, startAuthentication } from './auth.js?v=patient-entry-1';
 
+const APP_VERSION = '10';
+$('#appVersion').textContent = `DentRec v${APP_VERSION}`;
+
 const jakartaTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 const jakartaDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 function updateHomeClock() {
