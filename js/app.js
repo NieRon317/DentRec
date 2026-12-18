@@ -1,6 +1,6 @@
 // File: app.js — entry point aplikasi, navigasi, dan sesi login
 import { $, showView } from './state.js';
-import { loadPatients, initPatients } from './patients.js?v=records-perf-1';
+import { loadPatients, initPatients } from './patients.js?v=health-alert-1';
 import { initRecords } from './records.js?v=records-perf-2';
 import { initCatalog, refreshCatalog } from './catalog.js?v=catalog-perf-2';
 import { initReports, loadPending, loadReports } from './reports.js?v=records-perf-1';
