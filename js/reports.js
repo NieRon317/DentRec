@@ -27,7 +27,34 @@ function renderMonthly(data){const months=data.months||[];if(!months.length){$('
 function renderAnomalies(data={}){const unpaid=data?.unpaid_receipts||[],scheduled=data?.scheduled_patients||[];$('#unpaidCount').textContent=`(${unpaid.length})`;$('#scheduleCount').textContent=`(${scheduled.length})`;$('#unpaidRows').innerHTML=unpaid.length?unpaid.map(r=>`<tr class="border-b last:border-0"><td class="py-3 pr-3"><b>${esc(r.patient_name)}</b><div class="text-xs text-slate-500">${esc(dateLabel(r.tanggal))} · ${esc(r.status_bayar)}</div></td><td class="py-3 pr-3 whitespace-nowrap">${esc(money(r.total_biaya))}</td><td class="py-3"><button class="rounded bg-teal-700 text-white px-3 py-1.5" data-report-action="receipt-paid" data-id="${esc(r.id)}">Selesai · Lunas</button></td></tr>`).join(''):'<tr><td colspan="3" class="py-5 text-center text-slate-500">Tidak ada kwitansi yang tertunda.</td></tr>';$('#scheduleRows').innerHTML=scheduled.length?scheduled.map(p=>`<tr class="border-b last:border-0"><td class="py-3 pr-3"><b>${esc(p.nama)}</b><div class="text-xs text-slate-500">${esc(p.patient_id||'')}</div></td><td class="py-3 pr-3"><span class="whitespace-nowrap">${esc(dateLabel(p.tanggal))}</span>${p.catatan?`<div class="text-xs text-slate-500">${esc(p.catatan)}</div>`:''}</td><td class="py-3"><div class="flex flex-wrap gap-2"><button class="rounded bg-teal-700 text-white px-3 py-1.5" data-open-patient="${esc(p.id||p.patient_id)}">Rekam Medis</button><button class="rounded bg-slate-600 text-white px-3 py-1.5" data-report-action="schedule-close" data-id="${esc(p.patient_id)}">Selesai</button></div></td></tr>`).join(''):'<tr><td colspan="3" class="py-5 text-center text-slate-500">Tidak ada jadwal kontrol aktif.</td></tr>';}
 export function loadReports(force=false){if(reportsRequest)return reportsRequest;if(!force&&reportsLoadedAt&&Date.now()-reportsLoadedAt<120000){$('#reportMessage').textContent='';return Promise.resolve();}const message=$('#reportMessage');message.textContent='Memuat data report…';reportsRequest=(async()=>{try{const monthly=await api('reports.monthly');renderMonthly(monthly);reportsLoadedAt=Date.now();}catch(error){message.textContent='Report gagal dimuat: '+error.message;}finally{reportsRequest=null;}})();return reportsRequest;}
 export function loadPending(force=false){if(pendingRequest)return pendingRequest;if(!force&&pendingLoadedAt&&Date.now()-pendingLoadedAt<120000){$('#pendingMessage').textContent='';return Promise.resolve();}const message=$('#pendingMessage');message.textContent='Memuat daftar pending…';pendingRequest=(async()=>{try{const anomalies=await api('reports.anomalies');renderAnomalies(anomalies);message.textContent='';pendingLoadedAt=Date.now();}catch(error){renderAnomalies();message.textContent='Data belum dapat dimuat: '+error.message;}finally{pendingRequest=null;}})();return pendingRequest;}
+function initReportTabs(){
+  const tabs=Array.from(document.querySelectorAll('#view-report [role="tab"]'));
+  const selectTab=tab=>{
+    tabs.forEach(item=>{
+      const active=item===tab;
+      item.setAttribute('aria-selected',String(active));
+      item.tabIndex=active?0:-1;
+      item.classList.toggle('bg-teal-700',active);
+      item.classList.toggle('text-white',active);
+      item.classList.toggle('bg-white',!active);
+      item.classList.toggle('text-slate-700',!active);
+      document.getElementById(item.getAttribute('aria-controls')).classList.toggle('hidden',!active);
+    });
+  };
+  tabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>selectTab(tab));
+    tab.addEventListener('keydown',event=>{
+      const next=event.key==='ArrowRight'?index+1:event.key==='ArrowLeft'?index-1:event.key==='Home'?0:event.key==='End'?tabs.length-1:null;
+      if(next===null)return;
+      event.preventDefault();
+      const target=tabs[(next+tabs.length)%tabs.length];
+      selectTab(target);
+      target.focus();
+    });
+  });
+}
 export function initReports(){
+  initReportTabs();
   window.addEventListener('dentrec:api-mutation',event=>{const action=event.detail?.action;if(/^(patients|records|receipts|treatments|expenses)\.(create|update|delete)$/.test(action)||action==='reports.receipt.paid'||action==='reports.schedule.close'){reportsLoadedAt=0;pendingLoadedAt=0;}});
   renderAnomalies();
   const now=new Date(),monthInput=$('#reportMonthSelect'),yearInput=$('#reportYearInput');
