@@ -1,11 +1,11 @@
 // File: app.js — entry point aplikasi, navigasi, dan sesi login
 import { $, showView } from './state.js';
-import { loadPatients, initPatients } from './patients.js?v=health-alert-1';
+import { loadPatients, initPatients } from './patients.js?v=patient-entry-1';
 import { initRecords } from './records.js?v=records-perf-2';
 import { initCatalog, refreshCatalog } from './catalog.js?v=catalog-perf-2';
-import { initReports, loadPending, loadReports } from './reports.js?v=records-perf-1';
+import { initReports, loadPending, loadReports } from './reports.js?v=patient-entry-1';
 import { initExpenses, loadExpenses } from './expenses.js';
-import { initAdminUsers, startAuthentication } from './auth.js?v=menu-20261209';
+import { initAdminUsers, startAuthentication } from './auth.js?v=patient-entry-1';
 
 const jakartaTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 const jakartaDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -46,10 +46,10 @@ function scheduleBackgroundPrefetch(user) {
 }
 
 function initializeApp(user) {
-  initPatients();
+  initPatients(user);
   initRecords();
   initCatalog();
-  initReports();
+  initReports(user);
   initExpenses();
   showView('home');
 
@@ -65,11 +65,6 @@ function initializeApp(user) {
   document.querySelectorAll('.nav-btn').forEach((button) => {
     button.onclick = () => {
       showView(button.dataset.view);
-      if (button.dataset.view === 'medical') {
-        $('#medicalLookup').classList.remove('hidden');
-        $('#medicalDetail').classList.add('hidden');
-        $('#medicalSearch').focus();
-      }
       if (button.dataset.view === 'catalog') refreshCatalog();
       if (button.dataset.view === 'expenses') loadExpenses();
       if (button.dataset.view === 'report') $('#reportMessage').textContent = 'Memuat data report…';
@@ -85,7 +80,7 @@ function initializeApp(user) {
     };
   });
 
-  if ((user.menu_permissions || []).includes('dashboard')) {
+  if ((user.menu_permissions || []).some(permission => permission === 'dashboard' || permission === 'medical')) {
     loadPatients();
     $('#apiState').textContent = 'terhubung';
     scheduleBackgroundPrefetch(user);
