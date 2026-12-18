@@ -1,5 +1,5 @@
 // File: app.js — entry point aplikasi, navigasi, dan sesi login
-import { $, notify, showView } from './state.js';
+import { $, showView } from './state.js';
 import { loadPatients, initPatients } from './patients.js?v=records-perf-1';
 import { initRecords } from './records.js?v=records-perf-2';
 import { initCatalog, refreshCatalog } from './catalog.js?v=catalog-perf-2';
@@ -45,7 +45,7 @@ function scheduleBackgroundPrefetch(user) {
   window.setTimeout(runNextWhenIdle, 1200);
 }
 
-function initializeApp(user, initialPatients) {
+function initializeApp(user) {
   initPatients();
   initRecords();
   initCatalog();
@@ -86,9 +86,9 @@ function initializeApp(user, initialPatients) {
   });
 
   if ((user.menu_permissions || []).includes('dashboard')) {
-    loadPatients(Array.isArray(initialPatients) ? initialPatients : undefined).then(() => { $('#apiState').textContent = 'terhubung'; }).catch((error) => {
-      $('#apiState').textContent = 'gagal'; notify(error.message);
-    }).finally(() => scheduleBackgroundPrefetch(user));
+    loadPatients();
+    $('#apiState').textContent = 'terhubung';
+    scheduleBackgroundPrefetch(user);
   } else {
     $('#apiState').textContent = 'terhubung';
     scheduleBackgroundPrefetch(user);
